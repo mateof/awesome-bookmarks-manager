@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
   /* Default palette ("Pizarra": Tailwind's own slate / blue / white).
      Every themed utility resolves through these, so they have to exist before
@@ -63,6 +63,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --chrome-bg: rgb(var(--c-n-900));
   --chrome-muted: rgb(var(--c-n-400));
   --chrome-border: rgb(var(--c-n-800));
@@ -1267,4 +1268,22 @@ body,
 }
 .ab-rich a {
   text-decoration: underline;
+}
+
+.ab-topbar {
+  container: folder-topbar / scroll-state;
+}
+
+.ab-topbar-strip {
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+
+@container folder-topbar scroll-state(stuck: top) {
+  .ab-topbar-strip {
+    box-shadow: var(--shadow-md);
+  }
+}
+
+main:has(.ab-topbar) {
+  scroll-padding-top: 5rem;
 }
