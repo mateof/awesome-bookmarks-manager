@@ -19,46 +19,51 @@ export function Breadcrumbs({ folderId, trailing }: Props) {
   const path = useFolderPath(folderId);
   const lastFolderIdx = path.length - 1;
 
+  const ancestor =
+    "block max-w-[14rem] truncate rounded px-1.5 py-0.5 text-slate-500 underline-offset-4 hover:bg-slate-100 hover:text-slate-900 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-500 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100";
+  const current =
+    "block rounded bg-slate-100 px-1.5 py-0.5 font-semibold text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-500 dark:bg-slate-800 dark:text-slate-50";
+  const separator = (
+    <ChevronRight
+      aria-hidden="true"
+      className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-600"
+    />
+  );
+
   return (
-    <nav
-      aria-label={t("breadcrumbs.breadcrumb")}
-      className="flex flex-wrap items-center gap-1 text-sm"
-    >
-      <Link
-        to="/"
-        className="flex items-center gap-1 rounded px-1.5 py-0.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-slate-100"
-      >
-        <Home className="h-3 w-3" />
-        <span>{t("breadcrumbs.home")}</span>
-      </Link>
-      {path.map((f, i) => {
-        const isLast = i === lastFolderIdx && !trailing;
-        return (
-          <span key={f.id} className="flex items-center gap-1">
-            <ChevronRight className="h-3 w-3 text-slate-300" />
-            {isLast ? (
-              <span className="rounded bg-slate-100 px-1.5 py-0.5 font-medium dark:bg-slate-800">
-                {f.name}
-              </span>
-            ) : (
+    <nav aria-label={t("breadcrumbs.breadcrumb")} className="min-w-0 text-sm">
+      <ol className="flex flex-wrap items-center gap-1">
+        <li>
+          <Link to="/" className={`flex items-center gap-1 ${ancestor}`}>
+            <Home aria-hidden="true" className="h-3.5 w-3.5" />
+            <span>{t("breadcrumbs.home")}</span>
+          </Link>
+        </li>
+        {path.map((f, i) => {
+          const isLast = i === lastFolderIdx && !trailing;
+          return (
+            <li key={f.id} className="flex min-w-0 items-center gap-1">
+              {separator}
               <Link
                 to={`/folder/${f.id}`}
-                className="rounded px-1.5 py-0.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+                aria-current={isLast ? "page" : undefined}
+                title={isLast ? undefined : f.name}
+                className={isLast ? current : ancestor}
               >
                 {f.name}
               </Link>
-            )}
-          </span>
-        );
-      })}
-      {trailing && (
-        <span className="flex items-center gap-1">
-          <ChevronRight className="h-3 w-3 text-slate-300" />
-          <span className="rounded bg-slate-100 px-1.5 py-0.5 font-medium dark:bg-slate-800">
-            {trailing}
-          </span>
-        </span>
-      )}
+            </li>
+          );
+        })}
+        {trailing && (
+          <li className="flex min-w-0 items-center gap-1">
+            {separator}
+            <span aria-current="page" className={current}>
+              {trailing}
+            </span>
+          </li>
+        )}
+      </ol>
     </nav>
   );
 }

@@ -893,7 +893,7 @@ export function FolderPage() {
           returns at the first hint of scrolling up: see `useHideOnScroll`. */}
       <div
         ref={topBarRef}
-        className={`sticky top-0 z-20 -mx-3 -mt-3 bg-slate-50 px-3 pb-2 pt-2 transition-transform duration-200 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pt-3 dark:bg-slate-950 ${
+        className={`ab-topbar sticky -top-3 z-20 -mx-3 -mt-3 bg-slate-50/90 px-3 pb-2 pt-2 backdrop-blur-md motion-safe:transition-transform motion-safe:duration-200 sm:-top-6 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pt-3 dark:bg-slate-950/90 ${
           barHidden ? "-translate-y-full" : "translate-y-0"
         }`}
       >
@@ -901,7 +901,7 @@ export function FolderPage() {
             spends most of the first screen on the note, and the promise is
             that its bookmarks stay above the fold: every pixel this bar takes
             comes out of that. */}
-        <div className="flex flex-wrap items-center gap-2 rounded border border-slate-300 bg-white px-2 py-1 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+        <div className="ab-topbar-strip flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-white px-2 py-1 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           {folderId && (
             <>
               <button
@@ -1071,7 +1071,7 @@ export function FolderPage() {
               className="h-10 w-10 rounded object-cover"
             />
           )}
-          <h1 className="text-xl font-semibold">
+          <h1 className="text-2xl font-semibold tracking-tight">
             {folder?.name ?? t("folder.rootTitle")}
           </h1>
           {folder?.shareOrigin && (

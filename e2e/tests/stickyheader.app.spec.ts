@@ -80,3 +80,61 @@ test("cabecera: se queda fija, se va al bajar y vuelve al subir", async ({
 
   await ctx.close();
 });
+
+test("cabecera: no tapa el título de la carpeta y, pegada, queda a ras del borde sin dejar asomar el contenido", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext();
+  await seedSpanish(ctx);
+  const page = await ctx.newPage();
+  await signup(page, {
+    email: "sticky.title.e2e@example.com",
+    nickname: "stickytitle",
+    password: "StickyTitle27xx",
+  });
+  const req = page.request;
+
+  const raiz = await (
+    await req.post("/api/folders", { data: { name: "Tecnoloxía" } })
+  ).json();
+  const hoja = await (
+    await req.post("/api/folders", { data: { name: "IA", parentId: raiz.id } })
+  ).json();
+  await Promise.all(
+    Array.from({ length: 40 }, (_, i) =>
+      req.post("/api/bookmarks", {
+        data: {
+          url: `https://ia.example/${i + 1}`,
+          title: `Enlace IA ${i + 1}`,
+          folderId: hoja.id,
+          fetchSnapshot: false,
+        },
+      }),
+    ),
+  );
+
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto(`/folder/${hoja.id}`);
+
+    const bar = page.locator("div.sticky").first();
+    const title = page.getByRole("heading", { level: 1, name: "IA" });
+    await expect(title).toBeVisible();
+    await expect(
+      bar.getByRole("navigation").getByRole("link", { name: "IA" }),
+    ).toHaveAttribute("aria-current", "page");
+
+    const barBox = await bar.boundingBox();
+    const titleBox = await title.boundingBox();
+    expect(titleBox!.y).toBeGreaterThanOrEqual(barBox!.y + barBox!.height);
+
+    const scroller = page.locator("main");
+    const scrollerTop = (await scroller.boundingBox())!.y;
+    await scroller.evaluate((el) => el.scrollBy(0, 30));
+    await expect
+      .poll(async () => Math.abs((await bar.boundingBox())!.y - scrollerTop))
+      .toBeLessThanOrEqual(1);
+  }
+
+  await ctx.close();
+});
